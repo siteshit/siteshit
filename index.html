@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>site shit</title>
+<link rel="icon" type="image/x-icon" href="display.png">
+<style>
+  *, *::before, *::after{
+    box-sizing:border-box;
+  }
+  html {
+    text-align:center;
+    font-size:16px;
+    background: var(--bg);
+    color: var(--text);
+    transition: background-color .3s, color .3s;
+    overflow-x:hidden;
+  }
+  body{
+    margin:0;
+    padding:clamp(6px, 1.1vh, 18px) clamp(10px, 2vw, 32px);
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    transition: background-color .3s, color .3s;
+  }
+  .theme-controls{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+  }
+  #display{
+    width:min(96vw, 1600px);
+    text-align:center;
+    font-size:clamp(32px, min(7.2vw, 11vh), 124px);
+    font-weight:bold;
+    line-height:1.12;
+    margin:clamp(6px, 1.1vh, 16px) 0 0 0;
+    padding:clamp(12px, 1.8vh, 32px) clamp(16px, 3vw, 48px);
+    border:clamp(12px, min(2.8vw, 5.2vh), 58px) outset var(--display-border);
+    background: var(--display-bg);
+    color: var(--display-text);
+    transition: background-color .3s, color .3s;
+    overflow-wrap:anywhere;
+  }
+  #school-display{
+    font-size:clamp(28px, min(5.8vw, 8.4vh), 96px);
+    margin-top:clamp(7px, 1.3vh, 24px);
+    font-weight:bold;
+    line-height:1.15;
+  }
+  #period-display{
+    font-size:clamp(20px, min(3.8vw, 5.4vh), 62px);
+    margin-top:clamp(6px, 1.1vh, 18px);
+    font-weight:bold;
+    line-height:1.25;
+  }
+  .periods-remaining-line{
+    display:inline-block;
+    margin-top:3px;
+    font-size:clamp(17px, min(3.1vw, 4.4vh), 50px);
+    font-weight:bold;
+  }
+  #notable-display{
+    font-size:clamp(17px, min(3.1vw, 4.4vh), 50px);
+    margin-top:clamp(6px, 1vh, 16px);
+    font-weight:bold;
+    line-height:1.25;
+  }
+  .notable-countdown{
+    font-size:clamp(20px, min(3.6vw, 5.1vh), 58px);
+  }
+  .action-controls{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:center;
+    gap:clamp(8px, 1.2vw, 18px);
+    margin-top:clamp(7px, 1.2vh, 18px);
+  }
+  #unit-toggle-btn, #school-toggle-btn{
+    padding:clamp(8px, 1vh, 16px) clamp(16px, 2vw, 28px);
+    margin:0;
+    font-size:clamp(14px, min(2.1vw, 2.9vh), 30px);
+    cursor:pointer;
+    line-height:1.2;
+  }
+  #status{
+    margin:0;
+  }
+  #status:empty{
+    display:none;
+  }
+  #count{
+    font-size:clamp(16px, min(2.7vw, 3.8vh), 44px);
+    line-height:1.3;
+    margin:clamp(7px, 1.2vh, 18px) 0 0 0;
+  }
+  .stat-pct{
+    font-size:clamp(21px, min(3.6vw, 5.1vh), 60px);
+    font-weight:bold;
+  }
+  .stat-days{
+    font-size:clamp(18px, min(3vw, 4.2vh), 50px);
+    font-weight:bold;
+  }
+
+  #toggle-btn, #theme-prev-btn, #theme-next-btn{
+    font-size:clamp(13px, min(1.6vw, 2.3vh), 21px);
+    padding:clamp(6px, 0.7vh, 11px) clamp(10px, 1.2vw, 16px);
+    margin:0;
+    cursor:pointer;
+    vertical-align:middle;
+    line-height:1.2;
+  }
+  #theme-prev-btn{margin-right:0;}
+  #toggle-btn{margin-left:0;margin-right:0;}
+  #theme-next-btn{margin-left:0;}
+
+  html.theme-dark #toggle-btn, html.theme-dark #unit-toggle-btn, html.theme-dark #school-toggle-btn, html.theme-dark #theme-prev-btn, html.theme-dark #theme-next-btn{background:#444;color:#e8e8e8;border-color:#666;}
+
+  html.theme-light{
+    --bg:#faf9f6;
+    --text:#1a1a1a;
+    --display-bg:#ffffff;
+    --display-border:#1a1a1a;
+    --display-text:#1a1a1a;
+  }
+
+  html.theme-dark{
+    --bg:#2b2b2b;
+    --text:#e8e8e8;
+    --display-bg:#2b2b2b;
+    --display-border:#e8e8e8;
+    --display-text:#e8e8e8;
+  }
+
+  html.theme-warmtaupe{
+    --bg:#2b241f; --text:#e0d5c5; --display-bg:#2b241f; --display-border:#a68a6d; --display-text:#e0d5c5;
+  }
+  html.theme-storm{
+    --bg:#181c22; --text:#ccd2d9; --display-bg:#181c22; --display-border:#6b8ba3; --display-text:#ccd2d9;
+  }
+  html.theme-sage{
+    --bg:#1f2420; --text:#d3dcd0; --display-bg:#1f2420; --display-border:#7a9770; --display-text:#d3dcd0;
+  }
+  html.theme-dustyrose{
+    --bg:#241d20; --text:#ddc9cd; --display-bg:#241d20; --display-border:#a9707c; --display-text:#ddc9cd;
+  }
+  html.theme-mutedplum{
+    --bg:#211c26; --text:#d6cfe0; --display-bg:#211c26; --display-border:#8b7aa0; --display-text:#d6cfe0;
+  }
+  html.theme-clay{
+    --bg:#26201c; --text:#ddd0c2; --display-bg:#26201c; --display-border:#b07d5c; --display-text:#ddd0c2;
+  }
+  html.theme-graphite{
+    --bg:#202224; --text:#d2d4d6; --display-bg:#202224; --display-border:#8a8f94; --display-text:#d2d4d6;
+  }
+  html.theme-mutedteal{
+    --bg:#1a2422; --text:#c9dbd7; --display-bg:#1a2422; --display-border:#5f9a8f; --display-text:#c9dbd7;
+  }
+
+  html.theme-warmtaupe #toggle-btn, html.theme-warmtaupe #unit-toggle-btn, html.theme-warmtaupe #school-toggle-btn, html.theme-warmtaupe #theme-prev-btn, html.theme-warmtaupe #theme-next-btn{background:#433c37;color:#e0d5c5;border-color:#a68a6d;}
+  html.theme-storm #toggle-btn, html.theme-storm #unit-toggle-btn, html.theme-storm #school-toggle-btn, html.theme-storm #theme-prev-btn, html.theme-storm #theme-next-btn{background:#30343a;color:#ccd2d9;border-color:#6b8ba3;}
+  html.theme-sage #toggle-btn, html.theme-sage #unit-toggle-btn, html.theme-sage #school-toggle-btn, html.theme-sage #theme-prev-btn, html.theme-sage #theme-next-btn{background:#373c38;color:#d3dcd0;border-color:#7a9770;}
+  html.theme-dustyrose #toggle-btn, html.theme-dustyrose #unit-toggle-btn, html.theme-dustyrose #school-toggle-btn, html.theme-dustyrose #theme-prev-btn, html.theme-dustyrose #theme-next-btn{background:#3c3538;color:#ddc9cd;border-color:#a9707c;}
+  html.theme-mutedplum #toggle-btn, html.theme-mutedplum #unit-toggle-btn, html.theme-mutedplum #school-toggle-btn, html.theme-mutedplum #theme-prev-btn, html.theme-mutedplum #theme-next-btn{background:#39343e;color:#d6cfe0;border-color:#8b7aa0;}
+  html.theme-clay #toggle-btn, html.theme-clay #unit-toggle-btn, html.theme-clay #school-toggle-btn, html.theme-clay #theme-prev-btn, html.theme-clay #theme-next-btn{background:#3e3834;color:#ddd0c2;border-color:#b07d5c;}
+  html.theme-graphite #toggle-btn, html.theme-graphite #unit-toggle-btn, html.theme-graphite #school-toggle-btn, html.theme-graphite #theme-prev-btn, html.theme-graphite #theme-next-btn{background:#383a3c;color:#d2d4d6;border-color:#8a8f94;}
+  html.theme-mutedteal #toggle-btn, html.theme-mutedteal #unit-toggle-btn, html.theme-mutedteal #school-toggle-btn, html.theme-mutedteal #theme-prev-btn, html.theme-mutedteal #theme-next-btn{background:#323c3a;color:#c9dbd7;border-color:#5f9a8f;}
+</style>
+</head>
+<body>
+
+<div class="theme-controls">
+  <button id="theme-prev-btn" onclick="prevTheme()">&#9664;</button>
+  <button id="toggle-btn">Dark Mode</button>
+  <button id="theme-next-btn" onclick="nextTheme()">&#9654;</button>
+</div>
+
+<p id="display">Loading...</p>
+<div id="school-display">0</div>
+<div id="period-display"></div>
+<div id="notable-display"></div>
+<div class="action-controls">
+  <button id="unit-toggle-btn" onclick="toggleUnits()">Switch to Minutes</button>
+  <button id="school-toggle-btn" onclick="toggleSchoolMode()">Switch to School Time Only</button>
+</div>
+<p id="status"></p><p id="count"></p>
+
+<script>
+// ==========================================
+// NOTABLE EVENT CONFIG
+// Set `name` and `date` (YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS)
+//  monday: "15:55:00",    3:55 PM(p8)
+//  tuesday: "15:55:00",   3:55 PM(p8)
+//  wednesday: "15:57:00", 3:57 PM (p5/academic time)
+//  thursday: "16:00:00",  4:00 PM (p6 /academic time)
+//  friday: "15:55:00"     3:55 PM (p8)
+// ==========================================
+
+
+
+const notableEvent = {
+  name: "Winter Break",
+  date: "2026-12-18T15:55:00"
+};
+
+
+
+let currentUnit="seconds";
+let schoolMode="calendar";
+
+const themeOrder = ["light","dark","warmtaupe","storm","sage","dustyrose","mutedplum","clay","graphite","mutedteal"];
+const themeColorNames = {
+  light:"White",
+  dark:"Black",
+  warmtaupe:"Brown",
+  storm:"Blue",
+  sage:"Green",
+  dustyrose:"Pink",
+  mutedplum:"Purple",
+  clay:"Orange",
+  graphite:"Gray",
+  mutedteal:"Teal"
+};
+let themeIndex = 1;
+
+function setCookie(name, value, days){
+  try{
+    const d = new Date();
+    d.setTime(d.getTime() + days*24*60*60*1000);
+    document.cookie = `${name}=${value};expires=${d.toUTCString()};path=/;SameSite=Lax`;
+  }catch(e){}
+}
+function getCookie(name){
+  try{
+    const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+    return match ? match[2] : null;
+  }catch(e){ return null; }
+}
+function getUrlTheme(){
+  try{
+    const params = new URLSearchParams(window.location.search);
+    return params.get("theme");
+  }catch(e){ return null; }
+}
+function updateUrlTheme(name){
+  try{
+    const url = new URL(window.location.href);
+    url.searchParams.set("theme", name);
+    window.history.replaceState(null, "", url);
+  }catch(e){}
+}
+
+function setTheme(name, opts){
+  opts = opts || {};
+  const h = document.documentElement;
+  h.className = "theme-" + name;
+  const idx = themeOrder.indexOf(name);
+  if(idx !== -1) themeIndex = idx;
+  const toggleBtn = document.getElementById("toggle-btn");
+  if(toggleBtn) toggleBtn.textContent = themeColorNames[name] || name;
+  try{ localStorage.setItem("schoolCounterTheme", name); }catch(e){}
+  setCookie("schoolCounterTheme", name, 365);
+  if(!opts.skipUrlUpdate) updateUrlTheme(name);
+}
+
+function nextTheme(){
+  themeIndex = (themeIndex + 1) % themeOrder.length;
+  setTheme(themeOrder[themeIndex]);
+}
+
+function prevTheme(){
+  themeIndex = (themeIndex - 1 + themeOrder.length) % themeOrder.length;
+  setTheme(themeOrder[themeIndex]);
+}
+
+let savedTheme = "dark";
+const urlTheme = getUrlTheme();
+if(urlTheme && themeOrder.includes(urlTheme)){
+  savedTheme = urlTheme;
+} else {
+  try{
+    const stored = localStorage.getItem("schoolCounterTheme");
+    if(stored) savedTheme = stored;
+  }catch(e){}
+  if(savedTheme === "dark"){
+    const cookieTheme = getCookie("schoolCounterTheme");
+    if(cookieTheme && themeOrder.includes(cookieTheme)) savedTheme = cookieTheme;
+  }
+}
+setTheme(savedTheme, {skipUrlUpdate: !!urlTheme});
+
+function toggleUnits(){
+  const b=document.getElementById("unit-toggle-btn");
+  if(currentUnit==="seconds"){currentUnit="minutes";b.textContent="Switch to Seconds";}
+  else{currentUnit="seconds";b.textContent="Switch to Minutes";}
+}
+function toggleSchoolMode(){
+  const b=document.getElementById("school-toggle-btn");
+  if(schoolMode==="calendar"){schoolMode="school";b.textContent="Switch to Full Time";}
+  else{schoolMode="calendar";b.textContent="Switch to School Time Only";}
+}
+
+const noSchoolDays=[
+"2026-09-07","2026-09-21","2026-10-12","2026-10-13","2026-11-11","2026-11-23","2026-11-24","2026-11-25","2026-11-26","2026-11-27",
+"2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-27","2026-12-28","2026-12-29","2026-12-30","2026-12-31",
+"2027-01-01","2027-01-04","2027-01-18","2027-02-15","2027-02-16","2027-02-17",
+"2027-03-15","2027-03-16","2027-03-17","2027-03-18","2027-03-19"];
+const startDate=new Date("2026-08-12T00:00:00");
+const endDate=new Date("2027-05-20T16:00:00");
+const endMs=endDate.getTime();
+
+function isWeekend(d){return d.getDay()===0||d.getDay()===6;}
+function isNoSchool(d){
+  const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0');
+  return noSchoolDays.includes(`${y}-${m}-${dd}`);
+}
+function isSchoolDay(d){return !isWeekend(d)&&!isNoSchool(d);}
+
+function countSchoolDays(){
+  let c=0;
+  const d=new Date(startDate);
+  d.setHours(0,0,0,0);
+  while(d.getTime()<=endMs){
+    if(isSchoolDay(d)) c++;
+    d.setDate(d.getDate()+1);
+  }
+  return c;
+}
+const totalDays=countSchoolDays();
+
+function getDaySchedule(d){
+  if(!isSchoolDay(d)) return [];
+  const day = d.getDay();
+  if(day === 1 || day === 2 || day === 5){
+    return [
+      {n:"Period 1",s:"08:35",e:"09:25"},
+      {n:"Period 2",s:"09:30",e:"10:25"},
+      {n:"Period 3",s:"10:30",e:"11:20"},
+      {n:"Period 4",s:"11:25",e:"12:15"},
+      {n:"Period 5",s:"12:20",e:"1:10"},
+      {n:"Period 6",s:"1:15",e:"2:05"},
+      {n:"Period 7",s:"2:10",e:"3:00"},
+      {n:"Period 8",s:"3:05",e:"3:55"}
+    ];
+  }
+  if(day === 3){
+    return [
+      {n:"Period 1",s:"09:35",e:"10:58"},
+      {n:"Lunch 3A",s:"11:03",e:"11:33",path:"A"},
+      {n:"Period 3A",s:"11:38",e:"1:01",path:"A"},
+      {n:"Period 3B",s:"11:03",e:"12:26",path:"B"},
+      {n:"Lunch 3B",s:"12:31",e:"1:01",path:"B"},
+      {n:"Period 7",s:"1:06",e:"2:29"},
+      {n:"Period 5 / Academic Time",s:"2:34",e:"3:57"}
+    ];
+  }
+  if(day === 4){
+    return [
+      {n:"Period 2",s:"08:35",e:"09:58"},
+      {n:"Advisory & Tutor Time",s:"10:03",e:"11:02"},
+      {n:"Lunch 4A",s:"11:07",e:"11:37",path:"A"},
+      {n:"Period 4A",s:"11:42",e:"1:05",path:"A"},
+      {n:"Period 4B",s:"11:07",e:"12:30",path:"B"},
+      {n:"Lunch 4B",s:"12:35",e:"1:05",path:"B"},
+      {n:"Period 8",s:"1:10",e:"2:33"},
+      {n:"Period 6 / Academic Time",s:"2:38",e:"4:00"}
+    ];
+  }
+  return [];
+}
+function parseTime(d, tStr){
+  const [hStr, mStr] = tStr.split(":");
+  let h = parseInt(hStr);
+  const m = parseInt(mStr);
+  if(h < 7) h += 12;
+  const res = new Date(d);
+  res.setHours(h, m, 0, 0);
+  return res.getTime();
+}
+function formatEndTime(ms){
+  const dt = new Date(ms);
+  const h = dt.getHours();
+  const m = String(dt.getMinutes()).padStart(2, "0");
+  const h12 = h % 12 || 12;
+  return `${h12}:${m}`;
+}
+function getDailyPeriods(d){
+  return getDaySchedule(d)
+    .map(p => ({n:p.n, s:parseTime(d,p.s), e:parseTime(d,p.e), path:p.path || null}))
+    .sort((a,b)=>a.s-b.s);
+}
+
+function fmtLeft(ms){
+  return Math.floor(ms/60000)+"m "+Math.floor((ms%60000)/1000)+"s";
+}
+function laneLine(list, now){
+  const active = list.find(p => now >= p.s && now < p.e);
+  if(active) return `${active.n} (ends ${formatEndTime(active.e)}): ${fmtLeft(active.e-now)} left`;
+  if(list.length && now > list[0].s && now < list[list.length-1].e){
+    const next = list.find(p => p.s > now);
+    if(next) return `Passing period, ${next.n} (ends ${formatEndTime(next.e)}) starts in ${fmtLeft(next.s-now)}`;
+  }
+  return null;
+}
+function currentPeriodText(todayPeriods, now){
+  const paths = [...new Set(todayPeriods.filter(p=>p.path).map(p=>p.path))].sort();
+  const lanes = paths.length ? paths : [""];
+  const results = lanes
+    .map(l => ({l, text: laneLine(todayPeriods.filter(p => !p.path || p.path === l), now)}))
+    .filter(x => x.text);
+  if(results.length === 0) return "Not in school";
+  const unique = [...new Set(results.map(x => x.text))];
+  if(unique.length === 1) return unique[0];
+  return results.map(x => (x.l ? x.l + " path: " : "") + x.text).join("<br>");
+}
+
+function parseNotableTarget(dateStr){
+  if(!dateStr) return null;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())){
+    const [y, m, d] = dateStr.trim().split("-").map(Number);
+    return new Date(y, m - 1, d, 0, 0, 0, 0).getTime();
+  }
+  const parsed = new Date(dateStr);
+  return isNaN(parsed.getTime()) ? null : parsed.getTime();
+}
+
+function calcSchoolTimeBetween(fromMs, toMs){
+  if(toMs <= fromMs) return 0;
+  let total = 0;
+  let d = new Date(fromMs);
+  d.setHours(0,0,0,0);
+  while(d.getTime() < toMs){
+    if(isSchoolDay(d)){
+      const periods = getDailyPeriods(d);
+      if(periods.length > 0){
+        const dayStart = periods[0].s;
+        const dayEnd = Math.max(...periods.map(p => p.e));
+        const windowStart = Math.max(fromMs, dayStart);
+        const windowEnd = Math.min(toMs, dayEnd);
+        if(windowEnd > windowStart){
+          total += (windowEnd - windowStart);
+        }
+      }
+    }
+    d.setDate(d.getDate()+1);
+  }
+  return total;
+}
+
+function calcSchoolDaysAfterFirstBetween(fromMs, toMs){
+  if(toMs <= fromMs) return { daysAfterFirst: 0, firstDayMs: 0 };
+  let daysAfterFirst = 0;
+  let firstDayMs = 0;
+  let firstDayKey = null;
+  let d = new Date(fromMs);
+  d.setHours(0,0,0,0);
+  while(d.getTime() < toMs){
+    if(isSchoolDay(d)){
+      const periods = getDailyPeriods(d);
+      if(periods.length > 0){
+        const dayKey = d.toDateString();
+        const dayStart = periods[0].s;
+        const dayEnd = Math.max(...periods.map(p => p.e));
+        const windowStart = Math.max(fromMs, dayStart);
+        const windowEnd = Math.min(toMs, dayEnd);
+        if(windowEnd > windowStart){
+          const contribution = windowEnd - windowStart;
+          if(firstDayKey === null) firstDayKey = dayKey;
+          if(dayKey === firstDayKey) firstDayMs += contribution;
+          else daysAfterFirst++;
+        }
+      }
+    }
+    d.setDate(d.getDate()+1);
+  }
+  return { daysAfterFirst, firstDayMs };
+}
+
+function updateStats(daysLeft){
+  const daysCompleted = Math.max(0, totalDays - daysLeft);
+  const percent = (daysCompleted/totalDays)*100;
+  document.getElementById("count").innerHTML =
+    `<span class="stat-pct">${percent.toFixed(0)}%</span> done &nbsp;|&nbsp; <span class="stat-days">${daysCompleted}</span> school days completed<br><span class="stat-pct">${(100-percent).toFixed(0)}%</span> left &nbsp;|&nbsp; <span class="stat-days">${daysLeft}</span> school days left`;
+}
+
+var countDownDate = endMs;
+var x=setInterval(function(){
+  var now=new Date().getTime();
+  var distance=countDownDate-now;
+  var totalSchoolMs = 0;
+  var todaySchoolMs = 0;
+  var schoolDaysAfterFirst = 0;
+  var schoolDaysLeftTotal = 0;
+  var firstDayKey = null;
+  var periodsRemainingCount = 0;
+
+  let checkDate = new Date(now > startDate.getTime() ? now : startDate.getTime());
+  checkDate.setHours(0,0,0,0);
+  while(checkDate.getTime() <= endMs){
+    if(isSchoolDay(checkDate)){
+      const periods = getDailyPeriods(checkDate);
+      if(periods.length > 0){
+        const dayKey = checkDate.toDateString();
+        const dayStart = periods[0].s;
+        const dayEnd = Math.max(...periods.map(p => p.e));
+        periods.forEach(p => {
+          if(p.path !== "B" && p.e > now) periodsRemainingCount++;
+        });
+        if(dayEnd > now){
+          const contribution = (now < dayStart) ? (dayEnd - dayStart) : (dayEnd - now);
+          totalSchoolMs += contribution;
+          schoolDaysLeftTotal++;
+          if(firstDayKey === null) firstDayKey = dayKey;
+          if(dayKey === firstDayKey) todaySchoolMs += contribution;
+          else schoolDaysAfterFirst++;
+        }
+      }
+    }
+    checkDate.setDate(checkDate.getDate()+1);
+  }
+
+  var days,hours,minutes,seconds;
+  var display=document.getElementById("display");
+  var isUrgent = false;
+  if(schoolMode === "school"){
+    days=schoolDaysAfterFirst;
+    hours=Math.floor(todaySchoolMs/3600000);
+    minutes=Math.floor((todaySchoolMs%3600000)/60000);
+    seconds=Math.floor((todaySchoolMs%60000)/1000);
+    isUrgent = (schoolDaysAfterFirst<=3);
+  } else {
+    days=Math.floor(distance/86400000);
+    hours=Math.floor((distance%86400000)/3600000);
+    minutes=Math.floor((distance%3600000)/60000);
+    seconds=Math.floor((distance%60000)/1000);
+    isUrgent = (distance<=96*60*60*1000);
+  }
+  display.style.fontSize = isUrgent ? "clamp(40px, min(9.2vw, 13.5vh), 156px)" : "";
+  display.innerHTML=days+"d "+hours+"h "+minutes+"m "+seconds+"s";
+
+  const todayDate = new Date(now);
+  todayDate.setHours(0,0,0,0);
+  const periodText = currentPeriodText(getDailyPeriods(todayDate), now);
+
+  var activeDistance = (schoolMode === "school") ? totalSchoolMs : distance;
+  var sd=document.getElementById("school-display");
+  if(currentUnit==="seconds"){sd.innerHTML=Math.floor(activeDistance/1000).toLocaleString()+" seconds";}
+  else{sd.innerHTML=Math.floor(activeDistance/60000).toLocaleString()+" minutes";}
+
+  document.getElementById("period-display").innerHTML =
+    `${periodText}<br><span class="periods-remaining-line">Periods remaining this year: ${periodsRemainingCount}</span>`;
+
+  var notableEl = document.getElementById("notable-display");
+  var notableTarget = parseNotableTarget(notableEvent.date);
+  var notableLabel = notableEvent.name || "Notable Event";
+  if(notableTarget === null){
+    notableEl.innerHTML = `${notableLabel}: Invalid date`;
+  } else if(notableTarget <= now){
+    notableEl.innerHTML = `${notableLabel}: now`;
+  } else {
+    var nDays, nHours, nMinutes, nSeconds;
+    if(schoolMode === "school"){
+      var schoolBreakdown = calcSchoolDaysAfterFirstBetween(now, notableTarget);
+      nDays = schoolBreakdown.daysAfterFirst;
+      nHours = Math.floor(schoolBreakdown.firstDayMs / 3600000);
+      nMinutes = Math.floor((schoolBreakdown.firstDayMs % 3600000) / 60000);
+      nSeconds = Math.floor((schoolBreakdown.firstDayMs % 60000) / 1000);
+    } else {
+      var notableDiff = notableTarget - now;
+      nDays = Math.floor(notableDiff / 86400000);
+      nHours = Math.floor((notableDiff % 86400000) / 3600000);
+      nMinutes = Math.floor((notableDiff % 3600000) / 60000);
+      nSeconds = Math.floor((notableDiff % 60000) / 1000);
+    }
+    var notableFormatted = `${nDays}d ${nHours}h ${nMinutes}m ${nSeconds}s`;
+    notableEl.innerHTML =
+      `${notableLabel}: <span class="notable-countdown">${notableFormatted}</span>`;
+  }
+
+  updateStats(schoolDaysLeftTotal);
+
+  if(distance<0){
+    clearInterval(x);
+    display.style.fontSize="";
+    display.innerHTML="We're Finally Free";
+    sd.style.display="none";
+    document.getElementById("period-display").style.display="none";
+    notableEl.style.display="none";
+    document.getElementById("unit-toggle-btn").style.display="none";
+    document.getElementById("school-toggle-btn").style.display="none";
+    document.getElementById("count").style.display="none";
+  }
+},1000);
+</script>
+
+</body>
+</html>
